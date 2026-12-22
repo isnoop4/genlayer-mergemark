@@ -1,0 +1,121 @@
+{
+  "name": "MergeMark",
+  "contractFile": "mergemark.py",
+  "owner": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "checks": [
+    {
+      "label": "register genlayer-js PR 265 + issue 241",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        265,
+        241
+      ]
+    },
+    {
+      "label": "check PR 265 -> MERGED_CI_GREEN",
+      "fn": "check",
+      "args": [
+        1
+      ],
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          1
+        ],
+        "field": "latest_verdict",
+        "equals": "MERGED_CI_GREEN"
+      }
+    },
+    {
+      "label": "register genlayer-js PR 273",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        273,
+        0
+      ]
+    },
+    {
+      "label": "check PR 273 -> MERGED (CI not green)",
+      "fn": "check",
+      "args": [
+        2
+      ],
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          2
+        ],
+        "field": "latest_verdict",
+        "equals": "MERGED"
+      }
+    },
+    {
+      "label": "register genlayer-js PR 271 (open)",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        271,
+        0
+      ]
+    },
+    {
+      "label": "check PR 271 -> OPEN",
+      "fn": "check",
+      "args": [
+        3
+      ],
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          3
+        ],
+        "field": "latest_verdict",
+        "equals": "OPEN"
+      }
+    },
+    {
+      "label": "register nonexistent PR",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        999999,
+        0
+      ]
+    },
+    {
+      "label": "check nonexistent PR -> NOT_FOUND",
+      "fn": "check",
+      "args": [
+        4
+      ],
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          4
+        ],
+        "field": "latest_verdict",
+        "equals": "NOT_FOUND"
+      }
+    },
+    {
+      "label": "bad repo refused",
+      "fn": "register",
+      "args": [
+        "not a repo",
+        1,
+        0
+      ],
+      "expectRefusal": true
+    },
+    {
+      "label": "check unknown entry refused",
+      "fn": "check",
+      "args": [
+        999999
+      ],
+      "expectRefusal": true
+    }
+  ]
+}

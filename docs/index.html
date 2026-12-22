@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MergeMark: prove an open-source PR merged with CI green and its issue closed, on GenLayer. Validators fetch the GitHub API themselves.">
+<link rel="icon" href="logo.png"><title>MergeMark — GenLayer studionet</title>
+<style>
+:root{--paper:#f5efdc;--card:#fffdf5;--ink:#1f2430;--muted:#585c68;--navy:#0f3d3e;--line:#d6ccab;--green:#2e7d32;--red:#b3261e;--amber:#7a5f00;--gold:#c9a227}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+.wrap{max-width:960px;margin:0 auto;padding:0 1rem}h1,h2,h3{font-family:Georgia,serif;color:var(--navy)}
+header{border-bottom:1px solid var(--line)}header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:3.5rem;gap:1rem}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:1.2rem;color:var(--navy);display:flex;gap:.5rem;align-items:center}
+button{font:inherit;font-weight:600;min-height:2.6rem;padding:.5rem 1rem;border-radius:8px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--navy)}button:disabled{background:#e6dfc8;border-color:var(--line);color:#6d6a5e;cursor:not-allowed}
+.hero{padding:2rem 0 1rem}.lede{max-width:40rem;color:#3a3e4a}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;max-width:40rem;margin-top:1rem;overflow-wrap:anywhere}
+.chip small{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
+.status{margin-top:1rem;color:var(--muted);max-width:40rem}.status.live{color:var(--green)}.status.fail{color:var(--red)}
+section{padding:1.5rem 0 2rem}.cards{display:grid;gap:1rem}@media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--navy);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.card h3{margin:0;overflow-wrap:anywhere}.facts{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;margin:0;font-size:.88rem}
+.facts dt{color:var(--muted)}.facts dd{margin:0;overflow-wrap:anywhere;min-width:0}
+.pill{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.08em;border-radius:999px;padding:.12rem .6rem;border:1px solid}
+.pill.ok{color:var(--green);background:#edf6ee}.pill.warn{color:var(--amber);background:#fbf3d6}.pill.bad{color:var(--red);background:#fbeceb}.pill.mute{color:var(--muted);background:#efece2}
+form{display:grid;gap:.8rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;max-width:40rem}
+label{font-size:.82rem;font-weight:700;color:var(--navy);display:grid;gap:.25rem}
+input,select{font:inherit;min-height:2.6rem;padding:.5rem .65rem;border:1.5px solid var(--navy);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+.err{color:var(--red);font-weight:600;font-size:.9rem}.err:empty{display:none}
+footer{background:var(--navy);color:#e9e2cb;padding:1.5rem 0;font-size:.9rem}footer a{color:#fff}
+a{color:var(--navy)}
+</style></head><body>
+<header><div class="wrap"><span class="brand"><img src="logo.png" alt="" width="28" height="28">MergeMark</span>
+<button type="button" id="wallet-btn" class="ghost">Connect wallet</button></div></header>
+<main class="wrap">
+<div class="hero"><h1>Did the contribution really land?</h1><p class="lede">Register a repo, PR number and optional issue. Validators fetch the public GitHub API themselves — PR record, check-runs of the head commit, issue state — and the contract stores one verdict: MERGED_CI_GREEN, MERGED, OPEN, CLOSED_UNMERGED, NOT_FOUND or UNVERIFIABLE. No bounty, no escrow: a public evidence registry.</p>
+<div class="chip"><small>Contract · GenLayer studionet (chain 61999)</small><span class="mono" id="contract-address">not deployed yet</span></div>
+<p class="status" id="status">Loading…</p></div>
+<section><h2>On-chain records</h2><div class="cards" id="list"></div></section>
+<section><h2>Register a PR to prove</h2>
+<form id="register-form">
+<label>Repo (owner/name)<input id="f-repo" maxlength="100" placeholder="genlayerlabs/genlayer-js" required></label>
+<label>PR number<input id="f-pr" type="number" min="1" required></label>
+<label>Issue number (0 = do not track)<input id="f-issue" type="number" min="0" value="0" required></label>
+<p class="err" id="register-form-error"></p><button type="submit">Register PR</button></form></section>
+<section><h2>How it works</h2><p class="lede">Anyone registers a PR and anyone can press Check. Validators agree on the raw integer observation from GitHub (merged or not, CI success/bad/pending counts, issue state) and deterministic contract code derives the verdict. The leader never chooses the verdict.</p>
+<p class="lede"><strong>Honest limits:</strong> this proves what GitHub reported at check time. A merge can be reverted later, CI green says nothing about code quality, and GitHub is trusted as the source of record.</p></section>
+</main>
+<footer><div class="wrap">MergeMark on GenLayer studionet · <a id="explorer-link" href="https://explorer-studio.genlayer.com">Explorer</a> · <a href="https://github.com/isnoop4/genlayer-mergemark">GitHub repo</a></div></footer>
+<script type="module">
+const CFG = {
+ listFn:"list_entries", checkFn:"check",
+ title:(e)=>"#"+e.id+" · "+e.repo+" PR #"+e.pr_number,
+ facts:(e)=>[["Issue tracked",e.issue_number?("#"+e.issue_number+" · state "+["-","open","closed","not found"][(e.latest||{}).issue_state||0]):"no"],
+   ["CI",e.latest?((e.latest.ci_success||0)+" success · "+(e.latest.ci_bad||0)+" bad · "+(e.latest.ci_pending||0)+" pending of "+(e.latest.ci_total||0)):"not checked"],
+   ["Checks",String(e.check_count)],["Last check",fmtTime(e.latest_check_at)]],
+ forms:[
+  {id:"register-form",fn:"register",label:"Register PR",fields:[
+    {id:"f-repo",label:"Repo (owner/name)",min:3},
+    {id:"f-pr",label:"PR number",type:"number",min:1},
+    {id:"f-issue",label:"Issue number (0 = none)",type:"number",min:0}]}]
+};
+let CONTRACT = "";
+const SDK = "https://esm.sh/genlayer-js@2.2.0";
+const RPC_URL = "https://studio.genlayer.com/api";
+const EXPLORER = "https://explorer-studio.genlayer.com";
+const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+const $ = (id) => document.getElementById(id);
+let sdk = null, reader = null, wallet = null, busy = false;
+function h(tag, cls, text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n;}
+function setStatus(t,k){const e=$("status");e.textContent=t;e.className="status"+(k?" "+k:"");}
+function pill(v){const good=["DELIVERED","MERGED_CI_GREEN"];const warn=["PARTIAL","MERGED","OPEN"];const bad=["NOT_YET","CLOSED_UNMERGED","NOT_FOUND","UNVERIFIABLE"];
+  return h("span","pill "+(good.includes(v)?"ok":warn.includes(v)?"warn":bad.includes(v)?"bad":"mute"),v||"not checked yet");}
+function fmtTime(ts){const n=Number(ts);return n?new Date(n*1000).toISOString().replace("T"," ").replace(/\.\d+Z$/," UTC"):"—";}
+async function loadSdk(){if(!sdk)sdk=await import(SDK);return sdk;}
+async function readJson(fn,args){const s=await loadSdk();
+  if(!reader)reader=s.createClient({chain:s.studionet,endpoint:RPC_URL,account:s.createAccount(s.generatePrivateKey())});
+  const raw=await reader.readContract({address:CONTRACT,functionName:fn,args:args||[]});
+  return raw?JSON.parse(raw):null;}
+async function sendWrite(fn,args){const s=await loadSdk();
+  const client=s.createClient({chain:s.studionet,endpoint:RPC_URL,account:s.createAccount(window.ethereum)});
+  const req={address:CONTRACT,functionName:fn,args,value:0n};let est;
+  try{est=await client.estimateTransactionFeesForWrite(req);}catch{est=await client.estimateTransactionFees();}
+  const fees={distribution:est.distribution,feeValue:est.feeValue};
+  if(est.messageAllocations)fees.messageAllocations=est.messageAllocations;
+  return client.writeContract({...req,fees});}
+async function connect(){if(!window.ethereum){setStatus("No wallet found in this browser. Browsing needs no wallet.","fail");return;}
+  const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+  const address=accounts&&accounts[0];
+  if(!ADDRESS_RE.test(address||"")){setStatus("Wallet did not return an address.","fail");return;}
+  const chainId=await window.ethereum.request({method:"eth_chainId"});
+  if(chainId!=="0xf3cf"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xf3cf"}]});}
+    catch{setStatus("Switch your wallet to GenLayer studionet (chain 61999).","fail");return;}}
+  wallet={address};$("wallet-btn").textContent=address.slice(0,6)+"…"+address.slice(-4);
+  setStatus("Wallet connected: "+address,"live");await refresh();}
+async function act(fn,args,label){if(!CONTRACT){setStatus("Contract not deployed yet.","fail");return;}
+  if(!wallet){setStatus("Connect a wallet first — this is an on-chain write.","fail");return;}
+  if(busy)return;busy=true;setStatus(label+"…");
+  try{const hash=await sendWrite(fn,args);
+    setStatus(label+" sent: "+hash+". The verdict appears once validators agree.","live");await refresh();}
+  catch(e){setStatus(label+" failed: "+(e&&e.message?e.message:e),"fail");}
+  finally{busy=false;}}
+function render(items){const list=$("list");list.replaceChildren();
+  if(!items||!items.length){list.appendChild(h("p","","No records yet."));return;}
+  for(const it of items){const card=h("div","card");
+    const head=h("div","");head.appendChild(h("h3","",CFG.title(it)));head.appendChild(pill(it.latest_verdict));card.appendChild(head);
+    const facts=h("dl","facts");
+    for(const [k,v] of CFG.facts(it)){facts.appendChild(h("dt","",k));facts.appendChild(h("dd","",v));}
+    card.appendChild(facts);
+    const b=h("button","","Check now");b.type="button";
+    b.addEventListener("click",()=>act(CFG.checkFn,[it.id],"Check #"+it.id));
+    card.appendChild(b);list.appendChild(card);}}
+async function refresh(){if(!CONTRACT){setStatus("Contract not deployed yet — records appear here after deploy.");return;}
+  try{const items=await readJson(CFG.listFn,[]);render(items);
+    setStatus(items.length+" record(s) on studionet.","live");}
+  catch(e){setStatus("Could not read the contract: "+(e&&e.message?e.message:e),"fail");}}
+async function init(){try{const r=await fetch("deployment.json",{cache:"no-store"});
+    if(r.ok){const d=await r.json();if(ADDRESS_RE.test(d.contractAddress||""))CONTRACT=d.contractAddress;}}catch{}
+  if(CONTRACT){const a=h("a","mono",CONTRACT);a.href=EXPLORER+"/address/"+CONTRACT;a.target="_blank";a.rel="noopener noreferrer";
+    $("contract-address").replaceWith(a);$("explorer-link").href=EXPLORER+"/address/"+CONTRACT;}
+  await refresh();}
+$("wallet-btn").addEventListener("click",()=>connect().catch(e=>setStatus("Wallet connection failed: "+e.message,"fail")));
+for(const form of CFG.forms){const el=$(form.id);if(!el)continue;
+  el.addEventListener("submit",async(ev)=>{ev.preventDefault();const err=$(form.id+"-error");err.textContent="";
+    const args=[];for(const f of form.fields){let v=$(f.id).value.trim();
+      if(f.type==="number"){v=Number(v);if(!Number.isInteger(v)||v<f.min){err.textContent=f.label+" must be a whole number ≥ "+f.min+".";return;}}
+      else if(v.length<f.min){err.textContent=f.label+" is too short.";return;}
+      args.push(v);}
+    await act(form.fn,args,form.label);});}
+init();
+</script></body></html>

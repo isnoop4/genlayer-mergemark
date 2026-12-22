@@ -1,0 +1,15 @@
+{
+  "name": "mergemark",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "deploy": "node deploy/deploy.mjs",
+    "live-check": "node deploy/live-check.mjs",
+    "lint": ".venv/bin/genvm-lint check contracts/mergemark.py",
+    "test": "python3 tests/test_logic.py"
+  },
+  "dependencies": {
+    "genlayer-js": "^2.2.0"
+  }
+}

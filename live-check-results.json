@@ -1,0 +1,288 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "project": "MergeMark",
+  "contract": "0xBebD5E1B6b6aFcdb70A82b193a79903179972941",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xBebD5E1B6b6aFcdb70A82b193a79903179972941",
+  "startedAt": "2026-12-22T02:56:35.529Z",
+  "resumed": false,
+  "checks": [
+    {
+      "name": "register genlayer-js PR 265 + issue 241",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        265,
+        241
+      ],
+      "expectRefusal": false,
+      "tx": "0x5fdcc3b75854e4dffc4b156c124fe4f4bb04da27ef502b7d123193aa81d49fb5",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "pass": true
+    },
+    {
+      "name": "check PR 265 -> MERGED_CI_GREEN",
+      "fn": "check",
+      "args": [
+        1
+      ],
+      "expectRefusal": false,
+      "tx": "0xcf1b68424cdbf313c69e61cbe8743699d933f1c65130c2fa1ae9946635486161",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          1
+        ],
+        "field": "latest_verdict",
+        "record": {
+          "id": 1,
+          "repo": "genlayerlabs/genlayer-js",
+          "pr_number": 265,
+          "issue_number": 241,
+          "created_by": "0xf23e57f4b056bf6562bf2b2745ca67d6fc819b61",
+          "created_at": 1797908214,
+          "latest_verdict": "MERGED_CI_GREEN",
+          "latest": {
+            "pr_status": 200,
+            "merged": 1,
+            "pr_open": 0,
+            "ci_ok": 1,
+            "ci_total": 22,
+            "ci_success": 15,
+            "ci_bad": 0,
+            "ci_pending": 0,
+            "issue_state": 2
+          },
+          "latest_check_at": 1797908267,
+          "check_count": 1
+        }
+      },
+      "actual": "MERGED_CI_GREEN",
+      "expected": [
+        "MERGED_CI_GREEN"
+      ],
+      "pass": true
+    },
+    {
+      "name": "register genlayer-js PR 273",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        273,
+        0
+      ],
+      "expectRefusal": false,
+      "tx": "0x5b8a4119a80d9ce2a6b6b1c96216cf7a32c4c8dcccccccc54a2a847d32dc9a8e",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "pass": true
+    },
+    {
+      "name": "check PR 273 -> MERGED (CI not green)",
+      "fn": "check",
+      "args": [
+        2
+      ],
+      "expectRefusal": false,
+      "tx": "0xbf000053c5ef035ee068c8926c6aea12f7ef25b1d17c9bc64b8ad012d256d5e9",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          2
+        ],
+        "field": "latest_verdict",
+        "record": {
+          "id": 2,
+          "repo": "genlayerlabs/genlayer-js",
+          "pr_number": 273,
+          "issue_number": 0,
+          "created_by": "0xf23e57f4b056bf6562bf2b2745ca67d6fc819b61",
+          "created_at": 1797908323,
+          "latest_verdict": "MERGED",
+          "latest": {
+            "pr_status": 200,
+            "merged": 1,
+            "pr_open": 0,
+            "ci_ok": 1,
+            "ci_total": 9,
+            "ci_success": 6,
+            "ci_bad": 3,
+            "ci_pending": 0,
+            "issue_state": 0
+          },
+          "latest_check_at": 1797908387,
+          "check_count": 1
+        }
+      },
+      "actual": "MERGED",
+      "expected": [
+        "MERGED"
+      ],
+      "pass": true
+    },
+    {
+      "name": "register genlayer-js PR 271 (open)",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        271,
+        0
+      ],
+      "expectRefusal": false,
+      "tx": "0x7153cb1926e0a666792894be63bb2abab94eadaf8491eed7f5195c48ad7a5e55",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "pass": true
+    },
+    {
+      "name": "check PR 271 -> OPEN",
+      "fn": "check",
+      "args": [
+        3
+      ],
+      "expectRefusal": false,
+      "tx": "0x0e6101ec57a4695ec916019c3ca440eef6a0d4d090ed0c05bb269ac09acb859b",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          3
+        ],
+        "field": "latest_verdict",
+        "record": {
+          "id": 3,
+          "repo": "genlayerlabs/genlayer-js",
+          "pr_number": 271,
+          "issue_number": 0,
+          "created_by": "0xf23e57f4b056bf6562bf2b2745ca67d6fc819b61",
+          "created_at": 1797908464,
+          "latest_verdict": "OPEN",
+          "latest": {
+            "pr_status": 200,
+            "merged": 0,
+            "pr_open": 1,
+            "ci_ok": 1,
+            "ci_total": 0,
+            "ci_success": 0,
+            "ci_bad": 0,
+            "ci_pending": 0,
+            "issue_state": 0
+          },
+          "latest_check_at": 1797908575,
+          "check_count": 1
+        }
+      },
+      "actual": "OPEN",
+      "expected": [
+        "OPEN"
+      ],
+      "pass": true
+    },
+    {
+      "name": "register nonexistent PR",
+      "fn": "register",
+      "args": [
+        "genlayerlabs/genlayer-js",
+        999999,
+        0
+      ],
+      "expectRefusal": false,
+      "tx": "0x428281ab328b47571147b318ce424b8d796ecc52f4d4ad7b5c5ffd6794d63c8a",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "pass": true
+    },
+    {
+      "name": "check nonexistent PR -> NOT_FOUND",
+      "fn": "check",
+      "args": [
+        4
+      ],
+      "expectRefusal": false,
+      "tx": "0x59ecf471b16d7ea94b4d8c57bd20e1d363b55c4b4c187b7949bad3c39e3e1ba3",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "verify": {
+        "fn": "get_entry",
+        "args": [
+          4
+        ],
+        "field": "latest_verdict",
+        "record": {
+          "id": 4,
+          "repo": "genlayerlabs/genlayer-js",
+          "pr_number": 999999,
+          "issue_number": 0,
+          "created_by": "0xf23e57f4b056bf6562bf2b2745ca67d6fc819b61",
+          "created_at": 1797908632,
+          "latest_verdict": "NOT_FOUND",
+          "latest": {
+            "pr_status": 404,
+            "merged": 0,
+            "pr_open": 0,
+            "ci_ok": 0,
+            "ci_total": 0,
+            "ci_success": 0,
+            "ci_bad": 0,
+            "ci_pending": 0,
+            "issue_state": 0
+          },
+          "latest_check_at": 1797908686,
+          "check_count": 1
+        }
+      },
+      "actual": "NOT_FOUND",
+      "expected": [
+        "NOT_FOUND"
+      ],
+      "pass": true
+    },
+    {
+      "name": "bad repo refused",
+      "fn": "register",
+      "args": [
+        "not a repo",
+        1,
+        0
+      ],
+      "expectRefusal": true,
+      "tx": "0xdf53393585b6e7876f7765a048e384c2c168946d2ab265486ee8b3ff2a688112",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "pass": true
+    },
+    {
+      "name": "check unknown entry refused",
+      "fn": "check",
+      "args": [
+        999999
+      ],
+      "expectRefusal": true,
+      "tx": "0xc01224b1b356a1a89d0f30cacef9fed643691935c6fbfcebc51e17f8d185cced",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "pass": true
+    }
+  ],
+  "checker": "0xF23E57F4b056bF6562Bf2B2745cA67d6fc819b61",
+  "passed": 10,
+  "failed": 0,
+  "finishedAt": "2026-12-22T03:07:27.151Z",
+  "rpcRequests": 134
+}
