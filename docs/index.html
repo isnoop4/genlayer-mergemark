@@ -88,7 +88,7 @@ async function connect(){if(!window.ethereum){setStatus("No wallet found in this
   const address=accounts&&accounts[0];
   if(!ADDRESS_RE.test(address||"")){setStatus("Wallet did not return an address.","fail");return;}
   const chainId=await window.ethereum.request({method:"eth_chainId"});
-  if(chainId!=="0xf3cf"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xf3cf"}]});}
+  if(chainId!=="0xf22f"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xf22f"}]});}
     catch{setStatus("Switch your wallet to GenLayer studionet (chain 61999).","fail");return;}}
   wallet={address};$("wallet-btn").textContent=address.slice(0,6)+"…"+address.slice(-4);
   setStatus("Wallet connected: "+address,"live");await refresh();}
